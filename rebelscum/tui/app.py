@@ -12,23 +12,19 @@ from ..core.config import ConfigManager
 class RebelScumApp(App):
     """Rebel Scum TUI Application"""
 
-    # Vintage/retro color scheme (CDDA-inspired)
-    # Using shades of green on black for that terminal feel
-    COLORS = {
-        "primary": "#00ff00",      # Bright green
-        "secondary": "#00cc00",    # Medium green
-        "accent": "#009900",       # Dark green
-        "warning": "#ffff00",      # Yellow
-        "error": "#ff0000",        # Red
-        "background": "#000000",   # Black
-        "surface": "#0a0a0a",      # Almost black
-        "text": "#00cc00",         # Green text
-    }
+    # Vintage/retro color scheme (Amber monochrome terminal)
+    # Single amber color on black for authentic retro terminal feel
+    AMBER = "#ff9900"
+    BLACK = "#000000"
 
     CSS = """
+    * {
+        color: #ff9900;
+    }
+
     Screen {
         align: center middle;
-        background: $surface;
+        background: #000000;
     }
 
     #main-container {
@@ -40,25 +36,24 @@ class RebelScumApp(App):
     #logo {
         width: 80;
         height: auto;
-        content-align: center middle;
-        text-align: center;
+        text-align: left;
         padding: 0;
         margin: 0;
-        color: $text;
+        color: #ff9900;
     }
 
     #menu-container {
         width: 80;
         height: auto;
-        background: $surface;
-        border: heavy $accent;
+        background: #000000;
+        border: heavy #ff9900;
         padding: 1 2;
     }
 
     #menu-title {
         width: 100%;
         text-align: center;
-        color: #00ff00;
+        color: #ff9900;
         text-style: bold;
         padding: 0 0 1 0;
     }
@@ -66,7 +61,7 @@ class RebelScumApp(App):
     #menu-separator {
         width: 100%;
         text-align: center;
-        color: #00cc00;
+        color: #ff9900;
         height: 1;
         padding: 0;
         margin: 0;
@@ -75,8 +70,8 @@ class RebelScumApp(App):
     .menu-item {
         width: 100%;
         height: 1;
-        background: #0a0a0a;
-        color: #00cc00;
+        background: #000000;
+        color: #ff9900;
         border: none;
         text-align: left;
         padding: 0 2;
@@ -84,13 +79,13 @@ class RebelScumApp(App):
     }
 
     .menu-item:hover {
-        background: #00ff00;
+        background: #ff9900;
         color: #000000;
         text-style: bold;
     }
 
     .menu-item:focus {
-        background: #00ff00;
+        background: #ff9900;
         color: #000000;
         text-style: bold;
     }
@@ -98,12 +93,22 @@ class RebelScumApp(App):
     #status-bar {
         dock: bottom;
         height: 1;
-        background: #009900;
-        color: #00ff00;
+        background: #000000;
+        color: #ff9900;
         content-align: center middle;
         padding: 0 1;
         text-align: center;
         text-style: bold;
+    }
+
+    Header {
+        background: #000000;
+        color: #ff9900;
+    }
+
+    Footer {
+        background: #000000;
+        color: #ff9900;
     }
     """
 
@@ -195,12 +200,10 @@ class RebelScumApp(App):
 
     def _get_logo(self) -> str:
         """Get ASCII logo (80 columns fixed width)"""
-        return """
- ██████╗ ███████╗██████╗ ███████╗██╗         ███████╗ ██████╗██╗   ██╗███╗   ███╗
- ██╔══██╗██╔════╝██╔══██╗██╔════╝██║         ██╔════╝██╔════╝██║   ██║████╗ ████║
- ██████╔╝█████╗  ██████╔╝█████╗  ██║         ███████╗██║     ██║   ██║██╔████╔██║
- ██╔══██╗██╔══╝  ██╔══██╗██╔══╝  ██║         ╚════██║██║     ██║   ██║██║╚██╔╝██║
- ██║  ██║███████╗██████╔╝███████╗███████╗    ███████║╚██████╗╚██████╔╝██║ ╚═╝ ██║
- ╚═╝  ╚═╝╚══════╝╚═════╝ ╚══════╝╚══════╝    ╚══════╝ ╚═════╝ ╚═════╝ ╚═╝     ╚═╝
-                     *** The CDDA save scum manager 2.0 ***
-        """
+        return """██████╗ ███████╗██████╗ ███████╗██╗       ███████╗ ██████╗██╗   ██╗███╗   ███╗
+██╔══██╗██╔════╝██╔══██╗██╔════╝██║       ██╔════╝██╔════╝██║   ██║████╗ ████║
+██████╔╝█████╗  ██████╔╝█████╗  ██║       ███████╗██║     ██║   ██║██╔████╔██║
+██╔══██╗██╔══╝  ██╔══██╗██╔══╝  ██║       ╚════██║██║     ██║   ██║██║╚██╔╝██║
+██║  ██║███████╗██████╔╝███████╗███████╗  ███████║╚██████╗╚██████╔╝██║ ╚═╝ ██║
+╚═╝  ╚═╝╚══════╝╚═════╝ ╚══════╝╚══════╝  ╚══════╝ ╚═════╝ ╚═════╝ ╚═╝     ╚═╝
+                    *** The CDDA save scum manager 2.0 ***"""
