@@ -32,25 +32,23 @@ class RebelScumApp(App):
     }
 
     #main-container {
-        width: 100%;
+        width: 80;
         height: 100%;
         align: center middle;
     }
 
     #logo {
-        width: auto;
+        width: 80;
         height: auto;
         content-align: center middle;
         text-align: center;
-        padding: 0 1;
-        margin-bottom: 1;
+        padding: 0;
+        margin: 0;
         color: $text;
     }
 
     #menu-container {
-        width: auto;
-        min-width: 50;
-        max-width: 70;
+        width: 80;
         height: auto;
         background: $surface;
         border: heavy $accent;
@@ -147,9 +145,6 @@ class RebelScumApp(App):
 
     def on_mount(self) -> None:
         """Called when app is mounted"""
-        # Update logo based on terminal size
-        self._update_logo_size()
-
         # Load configuration
         try:
             self.config = self.config_manager.load()
@@ -158,32 +153,12 @@ class RebelScumApp(App):
             # Validate config
             is_valid, error = self.config.validate()
             if not is_valid:
-                self._update_status(f"⚠️  Config error: {error}")
+                self._update_status(f"[!] Config error: {error}")
             else:
-                self._update_status("✓ Ready")
+                self._update_status("[OK] Ready")
 
         except Exception as e:
-            self._update_status(f"❌ Failed to load config: {e}")
-
-    def on_resize(self) -> None:
-        """Called when terminal is resized"""
-        self._update_logo_size()
-
-    def _update_logo_size(self) -> None:
-        """Update logo based on terminal width"""
-        try:
-            logo_widget = self.query_one("#logo", Static)
-            terminal_width = self.size.width
-
-            # Choose logo size based on terminal width
-            if terminal_width >= 120:
-                logo_widget.update(self._get_logo_large())
-            elif terminal_width >= 80:
-                logo_widget.update(self._get_logo_medium())
-            else:
-                logo_widget.update(self._get_logo_small())
-        except:
-            pass  # Widget might not exist yet
+            self._update_status(f"[ERROR] Failed to load config: {e}")
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         """Handle button press events"""
@@ -200,17 +175,17 @@ class RebelScumApp(App):
 
     def action_backup(self) -> None:
         """Show backup screen"""
-        self._update_status("📦 Backup feature - Coming soon!")
+        self._update_status("[INFO] Backup feature - Coming soon!")
         # TODO: Push backup screen
 
     def action_restore(self) -> None:
         """Show restore screen"""
-        self._update_status("♻️  Restore feature - Coming soon!")
+        self._update_status("[INFO] Restore feature - Coming soon!")
         # TODO: Push restore screen
 
     def action_config(self) -> None:
         """Show config screen"""
-        self._update_status("⚙️  Config feature - Coming soon!")
+        self._update_status("[INFO] Config feature - Coming soon!")
         # TODO: Push config screen
 
     def _update_status(self, message: str) -> None:
@@ -219,39 +194,13 @@ class RebelScumApp(App):
         status_bar.update(message)
 
     def _get_logo(self) -> str:
-        """Get default logo (medium size)"""
-        return self._get_logo_medium()
-
-    def _get_logo_large(self) -> str:
-        """Get full ASCII logo for wide terminals (120+ cols)"""
+        """Get ASCII logo (80 columns fixed width)"""
         return """
-   ██╗ ██╗    ██████╗ ███████╗██████╗ ███████╗██╗         ███████╗ ██████╗██╗   ██╗███╗   ███╗        ██╗ ██╗
-  ██╔╝██╔╝    ██╔══██╗██╔════╝██╔══██╗██╔════╝██║         ██╔════╝██╔════╝██║   ██║████╗ ████║       ██╔╝██╔╝
- ██╔╝██╔╝     ██████╔╝█████╗  ██████╔╝█████╗  ██║         ███████╗██║     ██║   ██║██╔████╔██║      ██╔╝██╔╝
-██╔╝██╔╝      ██╔══██╗██╔══╝  ██╔══██╗██╔══╝  ██║         ╚════██║██║     ██║   ██║██║╚██╔╝██║     ██╔╝██╔╝
-╚═╝ ╚═╝       ██║  ██║███████╗██████╔╝███████╗███████╗    ███████║╚██████╗╚██████╔╝██║ ╚═╝ ██║    ██╔╝██╔╝
-              ╚═╝  ╚═╝╚══════╝╚═════╝ ╚══════╝╚══════╝    ╚══════╝ ╚═════╝ ╚═════╝ ╚═╝     ╚═╝    ╚═╝ ╚═╝
-
-                                  *** The CDDA Save Scum Manager v2.0 ***
-        """
-
-    def _get_logo_medium(self) -> str:
-        """Get medium ASCII logo for standard terminals (80+ cols)"""
-        return """
-╔═══════════════════════════════════════════════════════╗
-║                                                       ║
-║          R E B E L   S C U M   v2.0                   ║
-║                                                       ║
-║          CDDA Save Scum Manager                       ║
-║                                                       ║
-╚═══════════════════════════════════════════════════════╝
-        """
-
-    def _get_logo_small(self) -> str:
-        """Get compact logo for narrow terminals (<80 cols)"""
-        return """
-╔═══════════════════════════╗
-║   REBEL SCUM v2.0         ║
-║   CDDA Save Manager       ║
-╚═══════════════════════════╝
+ ██████╗ ███████╗██████╗ ███████╗██╗         ███████╗ ██████╗██╗   ██╗███╗   ███╗
+ ██╔══██╗██╔════╝██╔══██╗██╔════╝██║         ██╔════╝██╔════╝██║   ██║████╗ ████║
+ ██████╔╝█████╗  ██████╔╝█████╗  ██║         ███████╗██║     ██║   ██║██╔████╔██║
+ ██╔══██╗██╔══╝  ██╔══██╗██╔══╝  ██║         ╚════██║██║     ██║   ██║██║╚██╔╝██║
+ ██║  ██║███████╗██████╔╝███████╗███████╗    ███████║╚██████╗╚██████╔╝██║ ╚═╝ ██║
+ ╚═╝  ╚═╝╚══════╝╚═════╝ ╚══════╝╚══════╝    ╚══════╝ ╚═════╝ ╚═════╝ ╚═╝     ╚═╝
+                     *** The CDDA save scum manager 2.0 ***
         """
