@@ -88,7 +88,6 @@ class RebelScumApp(App):
     #menu-list > ListItem.--highlight {
         background: #ff9900;
         color: #000000;
-        text-style: bold;
     }
 
     /* Separator item - dimmed and not highlighted */
