@@ -5,9 +5,9 @@ Este documento rastreia o progresso da migração do Rebel Scum para a versão 2
 ## Status Geral
 - **Branch**: `v2.0-tui`
 - **Framework TUI**: Textual (https://textual.textualize.io/)
-- **Estado Atual**: 🚧 Em desenvolvimento - Fase 3 (Interface TUI)
+- **Estado Atual**: ✅ Fase 3 concluída - App funcional com navegação por teclado
 - **Última Atualização**: 2025-11-03
-- **Progresso**: ██████████░░░░░░░░░░ 50% (Fases 1, 2, 4 completas)
+- **Progresso**: ████████████████░░░░ 80% (Fases 1, 2, 3, 4 completas)
 
 ## Fase 1: Estrutura do Projeto ✅
 
@@ -55,41 +55,49 @@ Este documento rastreia o progresso da migração do Rebel Scum para a versão 2
   - [x] `@dataclass Backup` - representa um backup (path, world, timestamp, size)
   - [x] `@dataclass AppConfig` - representa configuração
 
-## Fase 3: Interface TUI (Textual) 🚧
+## Fase 3: Interface TUI (Textual) ✅
 
 ### 3.1 App Principal
 - [x] Criar `rebelscum/tui/app.py`
   - [x] Classe `RebelScumApp(App)` - app principal Textual
   - [x] Layout principal com header/footer
   - [x] Keybindings globais (q=quit, b=backup, r=restore, c=config)
-  - [x] ASCII logo do Rebel Scum
+  - [x] ASCII logo do Rebel Scum (dinamicamente importado de logo.py)
   - [x] Menu principal com botões (Backup/Restore/Config/Exit)
   - [x] Status bar para mensagens
-  - [ ] Navegação entre telas (ainda não implementado)
-  - [ ] Tema customizado (cores cyberpunk/terminal)
+  - [x] Navegação entre telas usando push_screen()
+  - [x] Tema vintage/retro amber monochrome (80 colunas fixas)
 
 ### 3.2 Telas (Screens)
-- [ ] Criar `rebelscum/tui/screens.py`
-  - [ ] `MainMenuScreen` - menu principal (Backup / Restore / Config / Exit)
-  - [ ] `BackupScreen` - selecionar mundo e criar backup
-  - [ ] `RestoreScreen` - selecionar mundo e backup para restaurar
-  - [ ] `ConfigScreen` - editar paths de config
-  - [ ] `ConfirmDialog` - confirmação para ações destrutivas
+- [x] Criar `rebelscum/tui/screens.py`
+  - [x] `BackupScreen` - selecionar mundo e criar backup
+    - [x] ListView com mundos disponíveis
+    - [x] Campo para nome opcional do backup
+    - [x] Navegação por teclado (arrow keys, enter, esc)
+  - [x] `RestoreScreen` - selecionar backup para restaurar
+    - [x] ListView com backups disponíveis
+    - [x] Botões Restore/Delete/Cancel
+    - [x] Navegação por teclado (arrow keys, enter, delete, esc)
+  - [x] `ConfigScreen` - editar paths de config
+    - [x] Input fields para CDDA folder e Backup folder
+    - [x] Validação de paths
+    - [x] Save/Cancel com Ctrl+S e ESC
 
 ### 3.3 Widgets Customizados
-- [ ] Criar `rebelscum/tui/widgets.py`
-  - [ ] `WorldList` - lista de mundos com metadata (última modificação)
-  - [ ] `BackupList` - lista de backups com tamanho, data
-  - [ ] `ProgressPanel` - painel de progresso para ZIP ops
-  - [ ] `LogoHeader` - header com ASCII logo do Rebel Scum
+- [x] Usar Textual ListView com ListItem nativo (suficiente para MVP)
+- [ ] `ProgressPanel` - painel de progresso para ZIP ops (TODO: futuro)
+- [ ] `ConfirmDialog` - confirmação para ações destrutivas (TODO: futuro)
 
 ### 3.4 Funcionalidades TUI
-- [ ] Suporte a mouse e teclado
-- [ ] Progress bars em tempo real durante ZIP
-- [ ] Ordenação de listas (por data, nome, tamanho)
-- [ ] Busca/filtro em listas
-- [ ] Preview de informações do backup (hover/seleção)
-- [ ] Mensagens de erro/sucesso com notificações
+- [x] Suporte completo a teclado (100% navegável)
+- [x] Suporte a mouse (nice to have)
+- [x] Mensagens de status com formato [OK], [ERROR], [INFO], [!]
+- [x] Listagem de worlds com tamanho
+- [x] Listagem de backups com timestamp, nome customizado e tamanho
+- [x] Delete backup direto da RestoreScreen
+- [ ] Progress bars em tempo real durante ZIP (TODO: requer threading)
+- [ ] Ordenação de listas (por data, nome, tamanho) (TODO: futuro)
+- [ ] Busca/filtro em listas (TODO: futuro)
 
 ## Fase 4: Entry Point e CLI ✅
 

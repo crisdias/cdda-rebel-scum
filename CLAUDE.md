@@ -14,6 +14,9 @@ The project is being migrated to use a Terminal User Interface (TUI) with Textua
 
 **Key Changes in v2.0**:
 - Modern TUI with mouse and keyboard support using Textual
+- Vintage/retro amber monochrome terminal aesthetic (#ff9900 on black)
+- Fixed 80-column width interface with no margins
+- Dynamic logo loading from [logo.py](logo.py) for easy customization
 - Refactored architecture: separate core business logic from UI
 - v1.0 CLI code preserved in [legacy/](legacy/) directory
 - New structure: `rebelscum/core/` (logic) + `rebelscum/tui/` (interface)
@@ -131,4 +134,9 @@ Backups follow the pattern: `(worldname) YYYY-MM-DD-HH-MM-SS[-optional-name].zip
 - Default option (pressing Enter) defaults to "Save" operation and selects first item in lists
 
 **v2.0 (In Development)**:
+- Pure amber monochrome color scheme (#ff9900 on #000000 black background)
+- All UI elements use amber color consistently: Header, Footer, Menu items, Status bar, Logo
+- Fixed 80-column width interface - no responsive design, no margins around logo
+- Logo is dynamically imported from [logo.py](logo.py) via `get_logo_text()` function
+- ASCII-only interface - no emojis, uses brackets like [OK], [!], [ERROR], [INFO] for status messages
 - See [TODO-2-0.md](TODO-2-0.md) for migration progress and implementation plan

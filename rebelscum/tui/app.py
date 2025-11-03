@@ -1,5 +1,7 @@
 """Main TUI application for Rebel Scum"""
 
+import sys
+from pathlib import Path
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Container, Horizontal, Vertical
@@ -7,6 +9,16 @@ from textual.widgets import Button, Footer, Header, Static
 
 from ..core.backup import BackupManager
 from ..core.config import ConfigManager
+from .screens import BackupScreen, ConfigScreen, RestoreScreen
+
+# Import logo from root logo.py file
+sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+try:
+    from logo import get_logo_text
+except ImportError:
+    # Fallback if logo.py doesn't exist or doesn't have get_logo_text
+    def get_logo_text():
+        return "REBEL SCUM v2.0"
 
 
 class RebelScumApp(App):
@@ -180,18 +192,48 @@ class RebelScumApp(App):
 
     def action_backup(self) -> None:
         """Show backup screen"""
-        self._update_status("[INFO] Backup feature - Coming soon!")
-        # TODO: Push backup screen
+        if not self.backup_manager:
+            self._update_status("[!] Config not loaded")
+            return
+
+        def handle_backup_result(success: bool) -> None:
+            if success:
+                self._update_status("[OK] Backup completed")
+            else:
+                self._update_status("[INFO] Backup cancelled")
+
+        self.push_screen(BackupScreen(self.backup_manager), handle_backup_result)
 
     def action_restore(self) -> None:
         """Show restore screen"""
-        self._update_status("[INFO] Restore feature - Coming soon!")
-        # TODO: Push restore screen
+        if not self.backup_manager:
+            self._update_status("[!] Config not loaded")
+            return
+
+        def handle_restore_result(success: bool) -> None:
+            if success:
+                self._update_status("[OK] Restore completed")
+            else:
+                self._update_status("[INFO] Restore cancelled")
+
+        self.push_screen(RestoreScreen(self.backup_manager), handle_restore_result)
 
     def action_config(self) -> None:
         """Show config screen"""
-        self._update_status("[INFO] Config feature - Coming soon!")
-        # TODO: Push config screen
+        if not self.config:
+            self._update_status("[!] Config not loaded")
+            return
+
+        def handle_config_result(success: bool) -> None:
+            if success:
+                # Reload config after saving
+                self.config = self.config_manager.load()
+                self.backup_manager = BackupManager(self.config)
+                self._update_status("[OK] Configuration saved")
+            else:
+                self._update_status("[INFO] Configuration cancelled")
+
+        self.push_screen(ConfigScreen(self.config_manager, self.config), handle_config_result)
 
     def _update_status(self, message: str) -> None:
         """Update status bar message"""
@@ -199,11 +241,5 @@ class RebelScumApp(App):
         status_bar.update(message)
 
     def _get_logo(self) -> str:
-        """Get ASCII logo (80 columns fixed width)"""
-        return """██████╗ ███████╗██████╗ ███████╗██╗       ███████╗ ██████╗██╗   ██╗███╗   ███╗
-██╔══██╗██╔════╝██╔══██╗██╔════╝██║       ██╔════╝██╔════╝██║   ██║████╗ ████║
-██████╔╝█████╗  ██████╔╝█████╗  ██║       ███████╗██║     ██║   ██║██╔████╔██║
-██╔══██╗██╔══╝  ██╔══██╗██╔══╝  ██║       ╚════██║██║     ██║   ██║██║╚██╔╝██║
-██║  ██║███████╗██████╔╝███████╗███████╗  ███████║╚██████╗╚██████╔╝██║ ╚═╝ ██║
-╚═╝  ╚═╝╚══════╝╚═════╝ ╚══════╝╚══════╝  ╚══════╝ ╚═════╝ ╚═════╝ ╚═╝     ╚═╝
-                    *** The CDDA save scum manager 2.0 ***"""
+        """Get ASCII logo from logo.py file (80 columns fixed width)"""
+        return get_logo_text()
