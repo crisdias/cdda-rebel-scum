@@ -78,17 +78,7 @@ class RebelScumApp(App):
         padding: 0;
     }
 
-    #menu-list > ListItem {
-        background: #000000;
-        color: #ff9900;
-        padding: 0 2;
-        height: 1;
-    }
 
-    #menu-list > ListItem.--highlight {
-        background: #ff9900;
-        color: #000000;
-    }
 
     /* Separator item - dimmed and not highlighted */
     #menu-list > ListItem.separator {
@@ -141,6 +131,7 @@ class RebelScumApp(App):
         self.config_manager = ConfigManager()
         self.config = None
         self.backup_manager = None
+        self.original_labels = {}
 
     def compose(self) -> ComposeResult:
         """Create child widgets for the app"""
@@ -161,16 +152,27 @@ class RebelScumApp(App):
         yield Footer()
 
     def on_mount(self) -> None:
-        """Called when app is mounted"""
+        """Called when app is mounted."""
         # Populate menu list
         menu_list = self.query_one("#menu-list", ListView)
-        menu_list.append(ListItem(Label("[B] Backup World")))
-        menu_list.append(ListItem(Label("[R] Restore World")))
-        menu_list.append(ListItem(Label("[C] Configuration")))
-        separator_item = ListItem(Label("─────────────────────"))
-        separator_item.add_class("separator")
-        menu_list.append(separator_item)
-        menu_list.append(ListItem(Label("[Q] Exit")))
+        
+        items = [
+            "[B] Backup World",
+            "[R] Restore World",
+            "[C] Configuration",
+            "─────────────────────",
+            "[Q] Exit"
+        ]
+        for i, text in enumerate(items):
+            list_item = ListItem(Label(text), id=f"item_{i}")
+            if text == "─────────────────────":
+                list_item.add_class("separator")
+                list_item.disabled = True # Disable separator
+            menu_list.append(list_item)
+            self.original_labels[f"item_{i}"] = text
+
+        # Select the first item
+        menu_list.index = 0
 
         # Load configuration
         try:
@@ -186,6 +188,39 @@ class RebelScumApp(App):
 
         except Exception as e:
             self._update_status(f"[ERROR] Failed to load config: {e}")
+
+    def on_list_view_highlighted(self, event: ListView.Highlighted) -> None:
+        """Called when a list item is highlighted."""
+        def style_highlight():
+            # Reset style of all items
+            for item in self.query(ListItem):
+                if item.id is None:
+                    continue
+
+                if item.has_class("separator"):
+                    continue
+                
+                label = item.query_one(Label)
+                # Prepend two spaces for unselected items
+                label.update("  " + self.original_labels[item.id])
+                item.styles.background = self.BLACK
+                item.styles.color = self.AMBER
+                label.styles.background = self.BLACK
+                label.styles.color = self.AMBER
+
+            # Style the highlighted item
+            if event.item and not event.item.has_class("separator"):
+                if event.item.id is None:
+                    return
+                label = event.item.query_one(Label)
+                # Prepend arrow and apply bold style using markup
+                label.update("[bold]▶ " + self.original_labels[event.item.id] + "[/bold]")
+                event.item.styles.background = self.BLACK # Keep background black
+                event.item.styles.color = self.AMBER # Keep text amber
+                label.styles.background = self.BLACK # Keep background black
+                label.styles.color = self.AMBER # Keep text amber
+        
+        self.call_later(style_highlight)
 
     def action_select_menu(self) -> None:
         """Handle menu selection with Enter/Space"""
