@@ -5,7 +5,9 @@ Este documento rastreia o progresso da migração do Rebel Scum para a versão 2
 ## Status Geral
 - **Branch**: `v2.0-tui`
 - **Framework TUI**: Textual (https://textual.textualize.io/)
-- **Estado Atual**: 🚧 Em desenvolvimento
+- **Estado Atual**: 🚧 Em desenvolvimento - Fase 3 (Interface TUI)
+- **Última Atualização**: 2025-11-03
+- **Progresso**: ██████████░░░░░░░░░░ 50% (Fases 1, 2, 4 completas)
 
 ## Fase 1: Estrutura do Projeto ✅
 
@@ -16,48 +18,54 @@ Este documento rastreia o progresso da migração do Rebel Scum para a versão 2
   - [x] `rebelscum/core/` (lógica de negócio)
   - [x] `rebelscum/tui/` (interface TUI)
 
-## Fase 2: Refatoração do Core (Lógica de Negócio) 🚧
+## Fase 2: Refatoração do Core (Lógica de Negócio) ✅
 
 ### 2.1 Config Management
-- [ ] Criar `rebelscum/core/config.py`
-  - [ ] Classe `Config` para gerenciar configurações
-  - [ ] Carregar/salvar YAML em `~/.rebelscum/config.yml`
-  - [ ] Validação de paths (verificar se existem)
-  - [ ] Gerar config padrão na primeira execução
-  - [ ] Método para editar config via TUI
+- [x] Criar `rebelscum/core/config.py`
+  - [x] Classe `ConfigManager` para gerenciar configurações
+  - [x] Carregar/salvar YAML em `~/.rebelscum/config.yml`
+  - [x] Validação de paths (verificar se existem)
+  - [x] Gerar config padrão na primeira execução
+  - [x] Método para editar config (`update_paths()`)
 
 ### 2.2 Backup Operations
-- [ ] Criar `rebelscum/core/backup.py`
-  - [ ] Classe `BackupManager`
-  - [ ] Método `list_worlds()` - listar mundos no CDDA folder
-  - [ ] Método `create_backup(world, name)` - criar ZIP
-  - [ ] Método `list_backups()` - listar todos os backups
-  - [ ] Método `find_backups_for_world(world)` - backups de um mundo específico
-  - [ ] Método `restore_backup(backup, world)` - restaurar ZIP
-  - [ ] Método `delete_backup(backup)` - remover backup (nova feature)
-  - [ ] Suporte a callbacks para progress updates (para TUI)
+- [x] Criar `rebelscum/core/backup.py`
+  - [x] Classe `BackupManager`
+  - [x] Método `list_worlds()` - listar mundos no CDDA folder
+  - [x] Método `create_backup(world, name)` - criar ZIP
+  - [x] Método `list_backups()` - listar todos os backups
+  - [x] Método `list_backups(world_name)` - backups de um mundo específico
+  - [x] Método `restore_backup(backup)` - restaurar ZIP
+  - [x] Método `delete_backup(backup)` - remover backup (nova feature)
+  - [x] Suporte a callbacks para progress updates (para TUI)
 
 ### 2.3 Utilities
-- [ ] Criar `rebelscum/core/utils.py`
-  - [ ] Migrar `make_filesystem_safe()` de `legacy/utils.py`
-  - [ ] Migrar `extract_world_name()` de `legacy/utils.py`
-  - [ ] Adicionar `format_file_size()` - exibir tamanho humano-legível
-  - [ ] Adicionar `format_timestamp()` - formatar datas dos backups
+- [x] Criar `rebelscum/core/utils.py`
+  - [x] Migrar `make_filesystem_safe()` de `legacy/utils.py`
+  - [x] Migrar `extract_world_name()` de `legacy/utils.py`
+  - [x] Adicionar `format_file_size()` - exibir tamanho humano-legível
+  - [x] Adicionar `format_timestamp()` - formatar datas dos backups
+  - [x] Adicionar `extract_backup_timestamp()` - extrair timestamp de filename
+  - [x] Adicionar `extract_custom_name()` - extrair nome customizado
+  - [x] Adicionar `get_directory_size()` - calcular tamanho de diretório
 
 ### 2.4 Models/Data Classes
-- [ ] Criar `rebelscum/core/models.py`
-  - [ ] `@dataclass World` - representa um mundo CDDA
-  - [ ] `@dataclass Backup` - representa um backup (path, world, timestamp, size)
-  - [ ] `@dataclass AppConfig` - representa configuração
+- [x] Criar `rebelscum/core/models.py`
+  - [x] `@dataclass World` - representa um mundo CDDA
+  - [x] `@dataclass Backup` - representa um backup (path, world, timestamp, size)
+  - [x] `@dataclass AppConfig` - representa configuração
 
-## Fase 3: Interface TUI (Textual) 🔜
+## Fase 3: Interface TUI (Textual) 🚧
 
 ### 3.1 App Principal
-- [ ] Criar `rebelscum/tui/app.py`
-  - [ ] Classe `RebelScumApp(App)` - app principal Textual
-  - [ ] Layout principal com header/footer
-  - [ ] Navegação entre telas
-  - [ ] Keybindings globais (q=quit, ?=help)
+- [x] Criar `rebelscum/tui/app.py`
+  - [x] Classe `RebelScumApp(App)` - app principal Textual
+  - [x] Layout principal com header/footer
+  - [x] Keybindings globais (q=quit, b=backup, r=restore, c=config)
+  - [x] ASCII logo do Rebel Scum
+  - [x] Menu principal com botões (Backup/Restore/Config/Exit)
+  - [x] Status bar para mensagens
+  - [ ] Navegação entre telas (ainda não implementado)
   - [ ] Tema customizado (cores cyberpunk/terminal)
 
 ### 3.2 Telas (Screens)
@@ -83,19 +91,19 @@ Este documento rastreia o progresso da migração do Rebel Scum para a versão 2
 - [ ] Preview de informações do backup (hover/seleção)
 - [ ] Mensagens de erro/sucesso com notificações
 
-## Fase 4: Entry Point e CLI 🔜
+## Fase 4: Entry Point e CLI ✅
 
-- [ ] Criar `rebelscum/cli.py`
-  - [ ] Entry point principal: `def main()`
-  - [ ] Argparse para argumentos opcionais:
-    - [ ] `--legacy` - rodar versão v1.0 (CLI simples)
-    - [ ] `--config PATH` - usar config alternativo
-    - [ ] `--version` - mostrar versão
-  - [ ] Inicializar config
-  - [ ] Lançar TUI app
+- [x] Criar `rebelscum/cli.py`
+  - [x] Entry point principal: `def main()`
+  - [x] Argparse para argumentos opcionais:
+    - [x] `--legacy` - rodar versão v1.0 (CLI simples)
+    - [x] `--config PATH` - usar config alternativo
+    - [x] `--version` - mostrar versão
+  - [x] Inicializar config
+  - [x] Lançar TUI app
 
-- [ ] Criar `rebelscum.py` na raiz (compatibilidade)
-  - [ ] Wrapper que chama `rebelscum.cli.main()`
+- [x] Criar `rebelscum.py` na raiz (compatibilidade)
+  - [x] Wrapper que chama `rebelscum.cli.main()`
 
 ## Fase 5: Testes e Qualidade 🔜
 
@@ -107,12 +115,12 @@ Este documento rastreia o progresso da migração do Rebel Scum para a versão 2
 - [ ] Documentação docstrings (Google style)
 - [ ] Testar em Linux/Windows/macOS
 
-## Fase 6: Build e Deploy 🔜
+## Fase 6: Build e Deploy 🚧
 
-- [ ] Atualizar `requirements.txt`
-  - [ ] Adicionar `textual`
-  - [ ] Remover `colorama` (não necessário com Textual)
-  - [ ] Manter `ruamel.yaml`, `tqdm` (se usado em core)
+- [x] Atualizar `requirements.txt`
+  - [x] Adicionar `textual`
+  - [x] Remover `colorama` (não necessário com Textual)
+  - [x] Comentar `tqdm` (Textual tem progress bars próprias)
 
 - [ ] Atualizar/criar `pyproject.toml`
   - [ ] Configurar Poetry ou setuptools
@@ -128,9 +136,16 @@ Este documento rastreia o progresso da migração do Rebel Scum para a versão 2
   - [ ] Instruções atualizadas
   - [ ] Mencionar versão v1.0 em legacy/
 
-- [ ] Atualizar `CLAUDE.md`
-  - [ ] Nova arquitetura v2.0
-  - [ ] Comandos de desenvolvimento
+- [x] Atualizar `CLAUDE.md`
+  - [x] Nova arquitetura v2.0
+  - [x] Comandos de desenvolvimento
+  - [x] Referência ao TODO-2-0.md
+
+- [x] Criar `DEVELOPMENT.md`
+  - [x] Guia de desenvolvimento completo
+  - [x] Estrutura do projeto
+  - [x] Comandos úteis
+  - [x] Troubleshooting
 
 ## Fase 7: Features Extras (Nice to Have) 💡
 
@@ -173,6 +188,27 @@ pip install textual-dev pytest
 - Textual docs: https://textual.textualize.io/
 - Textual examples: https://github.com/Textualize/textual/tree/main/examples
 - CDDA wiki: https://cddawiki.chezzo.com/
+
+---
+
+## Resumo de Progresso
+
+### ✅ Completado
+- **Fase 1**: Estrutura do Projeto (branch, diretórios, migração de v1.0)
+- **Fase 2**: Core Business Logic (models, config, backup, utils)
+- **Fase 4**: CLI Entry Point (argparse, wrappers, flags)
+- **Documentação**: CLAUDE.md, DEVELOPMENT.md, TODO-2-0.md
+
+### 🚧 Em Andamento
+- **Fase 3**: Interface TUI (app básico criado, faltam screens e widgets)
+
+### 🔜 Próximos Passos
+1. Implementar `BackupScreen` - seleção de mundos e criação de backup
+2. Implementar `RestoreScreen` - seleção de backups e restore
+3. Implementar `ConfigScreen` - edição de configuração
+4. Criar widgets customizados (listas, progress bars)
+5. Adicionar testes (Fase 5)
+6. Preparar build final (Fase 6)
 
 ---
 
