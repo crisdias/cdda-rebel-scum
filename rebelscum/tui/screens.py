@@ -72,7 +72,6 @@ class ConfigScreen(Screen):
     .config-button:hover, .config-button:focus {
         background: #ff9900;
         color: #000000;
-        text-style: bold;
     }
 
     #status-message {
@@ -198,7 +197,6 @@ class BackupScreen(Screen):
     ListView > ListItem.--highlight {
         background: #ff9900;
         color: #000000;
-        text-style: bold;
     }
 
     #backup-name-label {
@@ -238,7 +236,6 @@ class BackupScreen(Screen):
     .backup-button:hover, .backup-button:focus {
         background: #ff9900;
         color: #000000;
-        text-style: bold;
     }
 
     #status-message {
@@ -382,7 +379,6 @@ class RestoreScreen(Screen):
     ListView > ListItem.--highlight {
         background: #ff9900;
         color: #000000;
-        text-style: bold;
     }
 
     #button-container {
@@ -404,7 +400,6 @@ class RestoreScreen(Screen):
     .restore-button:hover, .restore-button:focus {
         background: #ff9900;
         color: #000000;
-        text-style: bold;
     }
 
     #status-message {
