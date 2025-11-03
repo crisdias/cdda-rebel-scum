@@ -154,17 +154,8 @@ class RebelScumApp(App):
             # Main menu
             with Vertical(id="menu-container"):
                 yield Static("═══ MAIN MENU ═══", id="menu-title")
-
-                # Menu list with arrow key navigation
-                menu_list = ListView(id="menu-list")
-                menu_list.append(ListItem(Label("[B] Backup World")))
-                menu_list.append(ListItem(Label("[R] Restore World")))
-                menu_list.append(ListItem(Label("[C] Configuration")))
-                separator_item = ListItem(Label("─────────────────────"))
-                separator_item.add_class("separator")
-                menu_list.append(separator_item)
-                menu_list.append(ListItem(Label("[Q] Exit")))
-                yield menu_list
+                # Menu list with arrow key navigation (populated in on_mount)
+                yield ListView(id="menu-list")
 
         # Status bar
         yield Static("Ready", id="status-bar")
@@ -172,6 +163,16 @@ class RebelScumApp(App):
 
     def on_mount(self) -> None:
         """Called when app is mounted"""
+        # Populate menu list
+        menu_list = self.query_one("#menu-list", ListView)
+        menu_list.append(ListItem(Label("[B] Backup World")))
+        menu_list.append(ListItem(Label("[R] Restore World")))
+        menu_list.append(ListItem(Label("[C] Configuration")))
+        separator_item = ListItem(Label("─────────────────────"))
+        separator_item.add_class("separator")
+        menu_list.append(separator_item)
+        menu_list.append(ListItem(Label("[Q] Exit")))
+
         # Load configuration
         try:
             self.config = self.config_manager.load()
