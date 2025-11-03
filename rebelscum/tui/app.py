@@ -5,7 +5,7 @@ from pathlib import Path
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Container, Horizontal, Vertical
-from textual.widgets import Button, Footer, Header, Static
+from textual.widgets import Footer, Header, Label, ListView, ListItem, Static
 
 from ..core.backup import BackupManager
 from ..core.config import ConfigManager
@@ -70,36 +70,38 @@ class RebelScumApp(App):
         padding: 0 0 1 0;
     }
 
-    #menu-separator {
+    #menu-list {
         width: 100%;
-        text-align: center;
-        color: #ff9900;
-        height: 1;
+        height: auto;
+        background: #000000;
+        border: none;
         padding: 0;
-        margin: 0;
     }
 
-    .menu-item {
-        width: 100%;
-        height: 1;
+    #menu-list > ListItem {
         background: #000000;
         color: #ff9900;
-        border: none;
-        text-align: left;
         padding: 0 2;
-        margin: 0;
+        height: 1;
     }
 
-    .menu-item:hover {
+    #menu-list > ListItem.--highlight {
         background: #ff9900;
         color: #000000;
         text-style: bold;
     }
 
-    .menu-item:focus {
-        background: #ff9900;
-        color: #000000;
-        text-style: bold;
+    /* Separator item - dimmed and not highlighted */
+    #menu-list > ListItem.separator {
+        color: #ff9900;
+        opacity: 0.5;
+    }
+
+    #menu-list > ListItem.separator.--highlight {
+        background: #000000;
+        color: #ff9900;
+        text-style: none;
+        opacity: 0.5;
     }
 
     #status-bar {
@@ -126,9 +128,11 @@ class RebelScumApp(App):
 
     BINDINGS = [
         Binding("q", "quit", "Quit", priority=True),
-        ("b", "backup", "Backup"),
-        ("r", "restore", "Restore"),
-        ("c", "config", "Config"),
+        Binding("b", "backup", "Backup"),
+        Binding("r", "restore", "Restore"),
+        Binding("c", "config", "Config"),
+        Binding("enter", "select_menu", "Select", show=False),
+        Binding("space", "select_menu", "Select", show=False),
     ]
 
     TITLE = "Rebel Scum - CDDA Save Manager v2.0"
@@ -150,11 +154,17 @@ class RebelScumApp(App):
             # Main menu
             with Vertical(id="menu-container"):
                 yield Static("═══ MAIN MENU ═══", id="menu-title")
-                yield Button("[B] Backup World", classes="menu-item", id="btn-backup")
-                yield Button("[R] Restore World", classes="menu-item", id="btn-restore")
-                yield Button("[C] Configuration", classes="menu-item", id="btn-config")
-                yield Static("─────────────────────", id="menu-separator")
-                yield Button("[Q] Exit", classes="menu-item", id="btn-exit")
+
+                # Menu list with arrow key navigation
+                menu_list = ListView(id="menu-list")
+                menu_list.append(ListItem(Label("[B] Backup World")))
+                menu_list.append(ListItem(Label("[R] Restore World")))
+                menu_list.append(ListItem(Label("[C] Configuration")))
+                separator_item = ListItem(Label("─────────────────────"))
+                separator_item.add_class("separator")
+                menu_list.append(separator_item)
+                menu_list.append(ListItem(Label("[Q] Exit")))
+                yield menu_list
 
         # Status bar
         yield Static("Ready", id="status-bar")
@@ -177,17 +187,24 @@ class RebelScumApp(App):
         except Exception as e:
             self._update_status(f"[ERROR] Failed to load config: {e}")
 
-    def on_button_pressed(self, event: Button.Pressed) -> None:
-        """Handle button press events"""
-        button_id = event.button.id
+    def action_select_menu(self) -> None:
+        """Handle menu selection with Enter/Space"""
+        menu_list = self.query_one("#menu-list", ListView)
+        selected_index = menu_list.index
 
-        if button_id == "btn-backup":
+        if selected_index is None:
+            return
+
+        # Map menu indices to actions
+        if selected_index == 0:  # Backup World
             self.action_backup()
-        elif button_id == "btn-restore":
+        elif selected_index == 1:  # Restore World
             self.action_restore()
-        elif button_id == "btn-config":
+        elif selected_index == 2:  # Configuration
             self.action_config()
-        elif button_id == "btn-exit":
+        elif selected_index == 3:  # Separator (do nothing)
+            pass
+        elif selected_index == 4:  # Exit
             self.action_quit()
 
     def action_backup(self) -> None:
