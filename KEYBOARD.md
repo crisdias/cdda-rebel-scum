@@ -4,12 +4,13 @@ Rebel Scum v2.0 é 100% navegável por teclado. Mouse é opcional.
 
 ## Main Menu
 
-- **Arrow Keys / Tab**: Navegar entre opções
-- **Enter / Space**: Selecionar opção
-- **B**: Backup World
-- **R**: Restore World
-- **C**: Configuration
-- **Q / ESC**: Sair
+- **Arrow Keys (↑↓)**: Navegar entre opções do menu
+- **Enter / Space**: Selecionar opção destacada
+- **B**: Atalho para Backup World
+- **R**: Atalho para Restore World
+- **C**: Atalho para Configuration
+- **Q**: Atalho para Sair
+- **Tab**: Navegação alternativa
 
 ## Backup Screen
 
