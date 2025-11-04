@@ -5,9 +5,9 @@ Este documento rastreia o progresso da migração do Rebel Scum para a versão 2
 ## Status Geral
 - **Branch**: `v2.0-tui`
 - **Framework TUI**: Textual (https://textual.textualize.io/)
-- **Estado Atual**: ✅ Fase 3 concluída - App funcional com navegação por teclado
-- **Última Atualização**: 2025-11-03
-- **Progresso**: ████████████████░░░░ 80% (Fases 1, 2, 3, 4 completas)
+- **Estado Atual**: ✅ Fase 5 concluída - Testes implementados com 84% coverage
+- **Última Atualização**: 2025-11-04
+- **Progresso**: ████████████████████ 90% (Fases 1, 2, 3, 4, 5 completas)
 
 ## Fase 1: Estrutura do Projeto ✅
 
@@ -113,15 +113,16 @@ Este documento rastreia o progresso da migração do Rebel Scum para a versão 2
 - [x] Criar `rebelscum.py` na raiz (compatibilidade)
   - [x] Wrapper que chama `rebelscum.cli.main()`
 
-## Fase 5: Testes e Qualidade 🔜
+## Fase 5: Testes e Qualidade ✅
 
-- [ ] Criar `tests/` directory
-  - [ ] `test_config.py` - testar carregamento/salvamento config
-  - [ ] `test_backup.py` - testar operações de backup/restore
-  - [ ] `test_utils.py` - testar funções utilitárias
-- [ ] Adicionar type hints em todo código
-- [ ] Documentação docstrings (Google style)
-- [ ] Testar em Linux/Windows/macOS
+- [x] Criar `tests/` directory
+  - [x] `test_config.py` - testar carregamento/salvamento config
+  - [x] `test_backup.py` - testar operações de backup/restore
+  - [x] `test_utils.py` - testar funções utilitárias
+- [x] Adicionar type hints em todo código
+- [x] Documentação docstrings (Google style)
+- [x] Testar em Linux (80 testes, 84% coverage)
+- [ ] Testar em Windows/macOS (TODO: manual testing required)
 
 ## Fase 6: Build e Deploy 🚧
 
@@ -204,21 +205,22 @@ pip install textual-dev pytest
 ### ✅ Completado
 - **Fase 1**: Estrutura do Projeto (branch, diretórios, migração de v1.0)
 - **Fase 2**: Core Business Logic (models, config, backup, utils)
+- **Fase 3**: Interface TUI (app, screens, navigation, keyboard support)
 - **Fase 4**: CLI Entry Point (argparse, wrappers, flags)
+- **Fase 5**: Testes e Qualidade (80 testes, 84% coverage, type hints, docstrings)
 - **Documentação**: CLAUDE.md, DEVELOPMENT.md, TODO-2-0.md
 
 ### 🚧 Em Andamento
-- **Fase 3**: Interface TUI (app básico criado, faltam screens e widgets)
+- **Fase 6**: Build e Deploy (pyproject.toml, PyInstaller, README)
 
 ### 🔜 Próximos Passos
-1. Implementar `BackupScreen` - seleção de mundos e criação de backup
-2. Implementar `RestoreScreen` - seleção de backups e restore
-3. Implementar `ConfigScreen` - edição de configuração
-4. Criar widgets customizados (listas, progress bars)
-5. Adicionar testes (Fase 5)
-6. Preparar build final (Fase 6)
+1. Criar `pyproject.toml` com Poetry/setuptools
+2. Testar build com PyInstaller (incluir Textual resources)
+3. Atualizar README.md com screenshots e instruções
+4. Testar em Windows e macOS
+5. Considerar features extras da Fase 7
 
 ---
 
-**Última atualização**: 2025-11-03
+**Última atualização**: 2025-11-04
 **Responsável**: Cristiano Dias + Claude Code

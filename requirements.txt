@@ -8,6 +8,10 @@ textual>=0.47.0
 autopep8==2.0.1
 pycodestyle==2.10.0
 
+# Testing dependencies
+pytest>=8.4.0
+pytest-cov>=7.0.0
+
 # Legacy v1.0 dependencies (not needed for v2.0)
 # colorama==0.4.6  # Not needed with Textual
 # tqdm==4.64.1     # Textual has its own progress bars
