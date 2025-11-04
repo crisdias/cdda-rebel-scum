@@ -303,6 +303,10 @@ class RebelScumApp(App):
 
         self.push_screen(ConfigScreen(self.config_manager, self.config), handle_config_result)
 
+    def action_quit(self) -> None:
+        """Quit the application"""
+        self.exit()
+
     def _update_status(self, message: str) -> None:
         """Update status bar message"""
         status_bar = self.query_one("#status-bar", Static)
