@@ -746,8 +746,10 @@ class BackupScreen(Screen):
                 custom_name=optional_name
             )
             status.update(f"[OK] Backup created: {backup_file.filename}")
-            # Wait a moment before dismissing
-            self.set_timer(2.0, lambda: self.app.pop_screen())
+            # Wait a moment before dismissing with success=True
+            def dismiss_after_delay():
+                self.dismiss(True)
+            self.set_timer(2.0, dismiss_after_delay)
 
         except Exception as e:
             status.update(f"[ERROR] {e}")
@@ -903,8 +905,10 @@ class RestoreScreen(Screen):
         try:
             self.backup_manager.restore_backup(selected_backup)
             status.update(f"[OK] Restored: {selected_backup.world_name}")
-            # Wait a moment before dismissing
-            self.set_timer(2.0, lambda: self.app.pop_screen())
+            # Wait a moment before dismissing with success=True
+            def dismiss_after_delay():
+                self.dismiss(True)
+            self.set_timer(2.0, dismiss_after_delay)
 
         except Exception as e:
             status.update(f"[ERROR] {e}")
