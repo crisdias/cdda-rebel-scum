@@ -6,6 +6,7 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Container, Horizontal, Vertical
 from textual.widgets import Footer, Header, Label, ListView, ListItem, Static
+from textual.message import Message
 
 from ..core.backup import BackupManager
 from ..core.config import ConfigManager
@@ -199,7 +200,7 @@ class RebelScumApp(App):
 
                 if item.has_class("separator"):
                     continue
-                
+
                 label = item.query_one(Label)
                 # Prepend two spaces for unselected items
                 label.update("  " + self.original_labels[item.id])
@@ -219,8 +220,14 @@ class RebelScumApp(App):
                 event.item.styles.color = self.AMBER # Keep text amber
                 label.styles.background = self.BLACK # Keep background black
                 label.styles.color = self.AMBER # Keep text amber
-        
+
         self.call_later(style_highlight)
+
+    def on_list_view_selected(self, event: ListView.Selected) -> None:
+        """Called when a list item is selected (Enter pressed on ListView)."""
+        # Only handle menu-list selections
+        if event.list_view.id == "menu-list":
+            self.action_select_menu()
 
     def action_select_menu(self) -> None:
         """Handle menu selection with Enter/Space"""
@@ -230,16 +237,25 @@ class RebelScumApp(App):
         if selected_index is None:
             return
 
-        # Map menu indices to actions
-        if selected_index == 0:  # Backup World
+        # Get the selected item by index
+        selected_item = None
+        for i, item in enumerate(menu_list.children):
+            if i == selected_index:
+                selected_item = item
+                break
+
+        if selected_item is None or selected_item.has_class("separator"):
+            return
+
+        # Map item IDs to actions
+        item_id = selected_item.id
+        if item_id == "item_0":  # Backup World
             self.action_backup()
-        elif selected_index == 1:  # Restore World
+        elif item_id == "item_1":  # Restore World
             self.action_restore()
-        elif selected_index == 2:  # Configuration
+        elif item_id == "item_2":  # Configuration
             self.action_config()
-        elif selected_index == 3:  # Separator (do nothing)
-            pass
-        elif selected_index == 4:  # Exit
+        elif item_id == "item_4":  # Exit
             self.action_quit()
 
     def action_backup(self) -> None:
