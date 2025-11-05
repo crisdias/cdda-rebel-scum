@@ -13,6 +13,7 @@ from .utils import (
     extract_custom_name,
     extract_world_name,
     get_directory_size,
+    is_valid_accessible_directory,
     make_filesystem_safe,
 )
 
@@ -34,7 +35,7 @@ class BackupManager:
         Returns:
             List of World objects sorted by last modified (newest first)
         """
-        if not self.config.cdda_folder.exists():
+        if not is_valid_accessible_directory(self.config.cdda_folder):
             return []
 
         worlds = []
@@ -64,7 +65,7 @@ class BackupManager:
         Returns:
             List of Backup objects sorted by timestamp (newest first)
         """
-        if not self.config.backup_folder.exists():
+        if not is_valid_accessible_directory(self.config.backup_folder):
             return []
 
         backups = []

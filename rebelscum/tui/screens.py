@@ -49,123 +49,147 @@ def can_write_to_directory(path: Path) -> tuple[bool, str]:
         return False, f"No write permission: {str(e)}"
 
 
-class FilteredDirectoryTree(DirectoryTree):
-    """DirectoryTree that shows only directories, with My PC root on Windows"""
+class LocalDirectoryBrowser(ListView):
+    """Local directory browser showing current directory context only"""
 
-    def __init__(self, *args, show_hidden: bool = False, initial_path: Optional[Path] = None, **kwargs):
+    def __init__(self, initial_path: Optional[Path] = None, show_hidden: bool = False, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self.show_hidden = show_hidden
         self.is_windows = platform.system() == "Windows"
-        self._initial_path = initial_path
-        self._expansion_queue = []  # Queue of paths to expand
-        self._expanding = False
 
-        # On Windows, use a virtual "My PC" root
-        if self.is_windows:
-            root_path = "My PC"
+        # Map item IDs to directory names (to handle special characters in names)
+        self.dir_map = {}
+
+        # Start at initial path or home directory
+        if initial_path and is_valid_accessible_directory(initial_path):
+            self.current_path = initial_path
         else:
-            root_path = "/"
+            self.current_path = Path.home()
 
-        super().__init__(root_path, *args, **kwargs)
-
-        # Build expansion queue if we have an initial path
-        if self._initial_path and self._initial_path.exists():
-            # Build path from root to target
-            current = self._initial_path
-            while current.parent != current:
-                self._expansion_queue.insert(0, str(current))
-                current = current.parent
-            if not self.is_windows:
-                self._expansion_queue.insert(0, "/")
+        # Special handling for Windows at root level
+        self.at_drive_selection = False
+        if self.is_windows:
+            # Check if we're at a drive root (e.g., "C:\")
+            if self.current_path == self.current_path.anchor:
+                # Start at drive selection
+                self.at_drive_selection = True
+                self.current_path = None
 
     def on_mount(self) -> None:
-        """Expand tree to initial path after mounting"""
-        super().on_mount()
-        # Start expanding root
-        if self.root and not self.root.is_expanded:
-            self.root.expand()
-            self._expanding = True
+        """Load directory list when mounted"""
+        self.refresh_list()
 
-    def on_tree_node_expanded(self, event) -> None:
-        """Handle node expansion - continue expanding path if in queue"""
-        if not self._expanding or not self._expansion_queue:
+    def refresh_list(self) -> None:
+        """Refresh the directory list for current path"""
+        self.clear()
+        self.dir_map.clear()  # Clear the mapping
+
+        # Special case: Windows drive selection
+        if self.is_windows and self.at_drive_selection:
+            self._show_drive_selection()
             return
 
-        # Get the expanded node's path
-        if not hasattr(event.node.data, 'path'):
-            return
+        # Show parent directory option (unless at root)
+        if self.current_path.parent != self.current_path:
+            self.append(ListItem(Label("[..] (Parent Directory)"), id="item-parent"))
+        elif self.is_windows:
+            # On Windows at drive root, allow going back to drive selection
+            self.append(ListItem(Label("[..] (Drive Selection)"), id="item-drives"))
 
-        expanded_path = str(event.node.data.path)
+        # List subdirectories
+        try:
+            subdirs = []
+            for item in sorted(self.current_path.iterdir()):
+                # Only show directories
+                if not item.is_dir():
+                    continue
+                # Hide hidden directories if requested
+                if not self.show_hidden and item.name.startswith('.'):
+                    continue
+                subdirs.append(item)
 
-        # Find next path in queue to expand
-        for i, target_path in enumerate(self._expansion_queue):
-            # Check if this expanded node contains the next target
-            try:
-                target_resolved = str(Path(target_path).resolve())
-                expanded_resolved = str(Path(expanded_path).resolve())
+            # Sort directories alphabetically
+            subdirs.sort(key=lambda p: p.name.lower())
 
-                # If expanded path matches or is parent of target
-                if target_resolved.startswith(expanded_resolved):
-                    # Find the child node to expand next
-                    for child in event.node.children:
-                        if hasattr(child.data, 'path'):
-                            child_path = str(Path(child.data.path).resolve())
-                            if child_path == target_resolved:
-                                # Found the next node to expand
-                                if i == len(self._expansion_queue) - 1:
-                                    # Last item - select it
-                                    self.select_node(child)
-                                    self.move_cursor(child)
-                                    self._expanding = False
-                                    self._expansion_queue = []
-                                else:
-                                    # Expand this child
-                                    if not child.is_expanded:
-                                        child.expand()
-                                return
-            except Exception:
-                continue
+            for idx, subdir in enumerate(subdirs):
+                # Use safe ID with index to ensure uniqueness
+                safe_id = f"item-dir-{idx}"
+                self.dir_map[safe_id] = subdir.name
+                self.append(ListItem(Label(f"[+] {subdir.name}"), id=safe_id))
 
-    def load_directory(self, node: TreeNode) -> None:
-        """Load directory contents - override to handle My PC virtual root"""
-        # Handle virtual "My PC" root on Windows
-        if self.is_windows and str(node.data.path) == "My PC":
-            drives = get_available_drives()
-            for drive in drives:
-                node.add(drive, data={"path": drive})
-            return
+            if not subdirs and (self.current_path.parent == self.current_path):
+                # Root directory with no subdirectories
+                self.append(ListItem(Label("[!] No subdirectories"), id="item-empty"))
 
-        # Normal directory loading
-        super().load_directory(node)
+        except PermissionError:
+            self.append(ListItem(Label("[ERROR] Permission denied"), id="item-error"))
+        except Exception as e:
+            self.append(ListItem(Label(f"[ERROR] {str(e)}"), id="item-error"))
 
-    def filter_paths(self, paths):
-        """Filter to show only directories, optionally hide hidden ones"""
-        filtered = []
-        for path in paths:
-            path_obj = Path(path)
-            # Only include directories
-            if not path_obj.is_dir():
-                continue
-            # Filter hidden directories if needed
-            if not self.show_hidden and path_obj.name.startswith('.'):
-                continue
-            filtered.append(path)
-        return filtered
+    def _show_drive_selection(self) -> None:
+        """Show available drives on Windows"""
+        drives = get_available_drives()
+        for drive in drives:
+            self.append(ListItem(Label(f"[DRIVE] {drive}"), id=f"item-{drive}"))
 
-    def render_label(self, node, base_style, style):
-        """Render directory labels"""
-        if node._label is None:
-            # Handle virtual "My PC" root
-            if self.is_windows and str(node.data.path) == "My PC":
-                node._label = "My PC"
-            else:
-                path = Path(str(node.data.path))
-                # Show drive letters nicely on Windows
-                if self.is_windows and len(str(path)) <= 3:  # e.g., "C:\"
-                    node._label = str(path)
-                else:
-                    node._label = path.name or str(path)
+    def navigate_to_selected(self) -> bool:
+        """Navigate into the selected directory or up to parent
 
-        return super().render_label(node, base_style, style)
+        Returns:
+            bool: True if navigation succeeded, False otherwise
+        """
+        if self.index is None:
+            return False
+
+        selected_item = self.children[self.index]
+        item_id = selected_item.id
+
+        # Handle parent directory navigation
+        if item_id == "item-parent":
+            self.current_path = self.current_path.parent
+            self.refresh_list()
+            return True
+
+        # Handle Windows drive selection navigation
+        if item_id == "item-drives":
+            self.at_drive_selection = True
+            self.current_path = None
+            self.refresh_list()
+            return True
+
+        # Handle error/empty items (no navigation)
+        if item_id in ("item-error", "item-empty"):
+            return False
+
+        # Handle drive selection on Windows
+        if self.is_windows and self.at_drive_selection:
+            # Extract drive letter from item_id
+            drive_letter = item_id.replace("item-", "")
+            self.current_path = Path(drive_letter)
+            self.at_drive_selection = False
+            self.refresh_list()
+            return True
+
+        # Handle subdirectory navigation
+        if item_id and item_id.startswith("item-dir-"):
+            # Look up directory name from map
+            dir_name = self.dir_map.get(item_id)
+            if dir_name:
+                new_path = self.current_path / dir_name
+
+                # Verify it's a valid directory
+                if new_path.is_dir():
+                    self.current_path = new_path
+                    self.refresh_list()
+                    return True
+
+        return False
+
+    def get_selected_path(self) -> Optional[Path]:
+        """Get the currently browsed path (not the selected item)"""
+        if self.at_drive_selection:
+            return None
+        return self.current_path
 
 
 class DirectoryBrowserModal(ModalScreen):
@@ -192,7 +216,7 @@ class DirectoryBrowserModal(ModalScreen):
         padding: 0 0 1 0;
     }
 
-    #dir-tree {
+    #dir-browser {
         width: 100%;
         height: 12;
         background: #000000;
@@ -200,21 +224,18 @@ class DirectoryBrowserModal(ModalScreen):
         padding: 0 1;
     }
 
-    FilteredDirectoryTree {
+    LocalDirectoryBrowser {
         background: #000000;
         color: #ff9900;
     }
 
-    FilteredDirectoryTree > .directory-tree--folder {
+    LocalDirectoryBrowser > ListItem {
+        background: #000000;
         color: #ff9900;
+        padding: 0 1;
     }
 
-    FilteredDirectoryTree > .directory-tree--file {
-        color: #ff9900;
-        opacity: 0.5;
-    }
-
-    FilteredDirectoryTree > .directory-tree--cursor {
+    LocalDirectoryBrowser > ListItem.--highlight {
         background: #ff9900;
         color: #000000;
     }
@@ -222,8 +243,16 @@ class DirectoryBrowserModal(ModalScreen):
     #current-path {
         width: 100%;
         color: #ff9900;
+        padding: 1 0;
+        text-align: center;
+    }
+
+    #navigation-hint {
+        width: 100%;
+        color: #ff9900;
         padding: 0;
         text-align: center;
+        text-style: italic;
     }
 
     #checkbox-container {
@@ -276,6 +305,7 @@ class DirectoryBrowserModal(ModalScreen):
     BINDINGS = [
         ("escape", "cancel", "Cancel"),
         ("o", "ok", "OK"),
+        ("enter", "navigate_or_ok", "Navigate/OK"),
     ]
 
     def __init__(self, initial_path: Optional[Path] = None):
@@ -285,70 +315,76 @@ class DirectoryBrowserModal(ModalScreen):
             self.initial_path = initial_path
         else:
             self.initial_path = Path.home()
-        self.selected_path = self.initial_path
 
     def compose(self) -> ComposeResult:
         """Create directory browser widgets"""
-        # Ensure the path exists and is accessible before creating the tree
+        # Ensure the path exists and is accessible before creating the browser
         safe_path = self.initial_path if is_valid_accessible_directory(self.initial_path) else Path.home()
 
         with Container(id="browser-container"):
             yield Static("═══ SELECT DIRECTORY ═══", id="browser-title")
-            yield FilteredDirectoryTree(
-                id="dir-tree",
+            yield LocalDirectoryBrowser(
+                id="dir-browser",
                 show_hidden=False,
                 initial_path=safe_path
             )
             yield Static(f"Current: {safe_path}", id="current-path")
+            yield Static("Press Enter to navigate, O to select", id="navigation-hint")
 
             with Container(id="checkbox-container"):
                 yield Checkbox("Show hidden folders", id="show-hidden-checkbox", value=False)
 
             with Container(id="browser-button-container"):
-                yield Button("[O] OK", id="btn-ok", classes="browser-button browser-button-primary")
+                yield Button("[O] Select Current", id="btn-ok", classes="browser-button browser-button-primary")
                 yield Button("[ESC] Cancel", id="btn-cancel", classes="browser-button")
 
     def on_mount(self) -> None:
-        """Focus the directory tree when mounted"""
-        tree = self.query_one("#dir-tree", FilteredDirectoryTree)
-        tree.focus()
+        """Focus the directory browser when mounted"""
+        browser = self.query_one("#dir-browser", LocalDirectoryBrowser)
+        browser.focus()
 
-    def on_directory_tree_directory_selected(self, event: DirectoryTree.DirectorySelected) -> None:
-        """Update current path when directory is selected"""
-        # Ignore "My PC" virtual root selection
-        if str(event.path) == "My PC":
-            current_path = self.query_one("#current-path", Static)
-            current_path.update("Current: [Select a drive or folder]")
-            return
+    def on_list_view_selected(self, event: ListView.Selected) -> None:
+        """Update current path display when selection changes"""
+        browser = self.query_one("#dir-browser", LocalDirectoryBrowser)
+        current_path = browser.get_selected_path()
 
         current_path_widget = self.query_one("#current-path", Static)
-        current_path_widget.update(f"Current: {event.path}")
-        self.selected_path = Path(event.path)
+        if current_path:
+            current_path_widget.update(f"Current: {current_path}")
+        else:
+            current_path_widget.update("Current: [Select a drive]")
 
     async def on_checkbox_changed(self, event: Checkbox.Changed) -> None:
-        """Handle checkbox state change - reload tree with new filter setting"""
+        """Handle checkbox state change - reload browser with new filter setting"""
         if event.checkbox.id == "show-hidden-checkbox":
-            # Get current selected path before removing tree
-            tree = self.query_one("#dir-tree", FilteredDirectoryTree)
-            current_path = self.selected_path
+            # Get current path before removing browser
+            browser = self.query_one("#dir-browser", LocalDirectoryBrowser)
+            current_path = browser.get_selected_path()
 
-            # Remove old tree and wait for it to be fully removed
-            await tree.remove()
+            # Remove old browser and wait for it to be fully removed
+            await browser.remove()
 
-            # Create new tree with updated show_hidden setting
-            new_tree = FilteredDirectoryTree(
-                id="dir-tree",
+            # Create new browser with updated show_hidden setting
+            new_browser = LocalDirectoryBrowser(
+                id="dir-browser",
                 show_hidden=event.value,
-                initial_path=current_path
+                initial_path=current_path if current_path else Path.home()
             )
 
-            # Insert new tree in the right position (after title, before current-path)
+            # Insert new browser in the right position (after title, before current-path)
             container = self.query_one("#browser-container")
             title = self.query_one("#browser-title")
-            await container.mount(new_tree, after=title)
+            await container.mount(new_browser, after=title)
 
-            # Focus the new tree
-            new_tree.focus()
+            # Update current path display
+            current_path_widget = self.query_one("#current-path", Static)
+            if current_path:
+                current_path_widget.update(f"Current: {current_path}")
+            else:
+                current_path_widget.update("Current: [Select a drive]")
+
+            # Focus the new browser
+            new_browser.focus()
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         """Handle button presses"""
@@ -357,23 +393,43 @@ class DirectoryBrowserModal(ModalScreen):
         elif event.button.id == "btn-cancel":
             self.action_cancel()
 
+    def action_navigate_or_ok(self) -> None:
+        """Navigate into selected directory, or confirm if appropriate"""
+        browser = self.query_one("#dir-browser", LocalDirectoryBrowser)
+
+        # Try to navigate first
+        if browser.navigate_to_selected():
+            # Navigation succeeded, update current path display
+            current_path = browser.get_selected_path()
+            current_path_widget = self.query_one("#current-path", Static)
+            if current_path:
+                current_path_widget.update(f"Current: {current_path}")
+            else:
+                current_path_widget.update("Current: [Select a drive]")
+        else:
+            # Navigation failed (probably on error/empty item), do nothing
+            pass
+
     def action_ok(self) -> None:
         """Confirm selection and dismiss - validate write permission first"""
-        # Check if selected path is valid (not "My PC")
-        if str(self.selected_path) == "My PC" or not self.selected_path.exists():
-            current_path = self.query_one("#current-path", Static)
-            current_path.update("[ERROR] Please select a valid directory")
+        browser = self.query_one("#dir-browser", LocalDirectoryBrowser)
+        selected_path = browser.get_selected_path()
+
+        # Check if selected path is valid
+        if not selected_path or not selected_path.exists():
+            current_path_widget = self.query_one("#current-path", Static)
+            current_path_widget.update("[ERROR] Please select a valid directory")
             return
 
         # Validate write permission
-        can_write, error_msg = can_write_to_directory(self.selected_path)
+        can_write, error_msg = can_write_to_directory(selected_path)
         if not can_write:
-            current_path = self.query_one("#current-path", Static)
-            current_path.update(f"[ERROR] {error_msg}")
+            current_path_widget = self.query_one("#current-path", Static)
+            current_path_widget.update(f"[ERROR] {error_msg}")
             return
 
         # All validations passed
-        self.dismiss(self.selected_path)
+        self.dismiss(selected_path)
 
     def action_cancel(self) -> None:
         """Cancel and return None"""

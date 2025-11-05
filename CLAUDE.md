@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Rebel Scum is a savegame manager for Cataclysm: Dark Days Ahead (CDDA) written in Python 3. It allows users to backup and restore game saves by compressing world folders into timestamped ZIP files.
+Rebel Scum is a multiplatform savegame manager for Cataclysm: Dark Days Ahead (CDDA) and its forks written in Python 3. It allows users to backup and restore game saves by compressing world folders into timestamped ZIP files.
 
 ### Version 2.0 Migration (TUI)
 
@@ -139,4 +139,13 @@ Backups follow the pattern: `(worldname) YYYY-MM-DD-HH-MM-SS[-optional-name].zip
 - Fixed 80-column width interface - no responsive design, no margins around logo
 - Logo is dynamically imported from [logo.py](logo.py) via `get_logo_text()` function
 - ASCII-only interface - no emojis, uses brackets like [OK], [!], [ERROR], [INFO] for status messages
+- **Directory Browser Features**:
+  - Full filesystem tree view starting from root ("My PC" on Windows with all drives, "/" on Unix)
+  - Shows only directories (no files)
+  - Optional hidden folder visibility via checkbox
+  - Auto-expands tree to show initial/current directory path
+  - Write permission validation before accepting selection
+  - Rejects invalid selections like "My PC" virtual root
+  - Implementation in [rebelscum/tui/screens.py:52-141](rebelscum/tui/screens.py#L52-L141) (FilteredDirectoryTree)
+  - Write validation via `can_write_to_directory()` helper in [rebelscum/tui/screens.py:30-49](rebelscum/tui/screens.py#L30-L49)
 - See [TODO-2-0.md](TODO-2-0.md) for migration progress and implementation plan

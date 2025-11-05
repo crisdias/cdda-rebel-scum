@@ -1,10 +1,10 @@
-# CLAUDE.md
+# GEMINI.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
 
-Rebel Scum is a savegame manager for Cataclysm: Dark Days Ahead (CDDA) written in Python 3. It allows users to backup and restore game saves by compressing world folders into timestamped ZIP files.
+Rebel Scum is a multiplatform savegame manager for Cataclysm: Dark Days Ahead (CDDA) and its forks written in Python 3. It allows users to backup and restore game saves by compressing world folders into timestamped ZIP files.
 
 ### Version 2.0 Migration (TUI)
 

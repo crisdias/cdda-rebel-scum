@@ -1,5 +1,6 @@
 """Utility functions for Rebel Scum"""
 
+import platform
 import re
 from datetime import datetime
 from pathlib import Path
@@ -131,6 +132,46 @@ def format_timestamp(dt: datetime, relative: bool = False) -> str:
         return "just now"
 
     return dt.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def is_valid_accessible_directory(path: Path) -> bool:
+    """Check if a path is a valid, accessible directory.
+
+    This function is platform-aware and will reject Windows drive paths
+    (C:/, D:/, etc.) on non-Windows systems to prevent creation of
+    spurious relative directories.
+
+    Args:
+        path: Path to check
+
+    Returns:
+        True if path is valid and accessible, False otherwise
+    """
+    # Check for Windows drive letter patterns (C:/, D:/, etc.)
+    # on non-Windows systems
+    if platform.system() != 'Windows':
+        path_str = str(path)
+        # Match Windows drive letter pattern: X:/ or X:\
+        if re.match(r'^[A-Za-z]:[/\\]', path_str):
+            return False
+
+    try:
+        # Check if path exists AND is accessible (can list directory)
+        if not path.exists() or not path.is_dir():
+            return False
+
+        # Verify the resolved path is not relative (catching weird edge cases)
+        resolved = path.resolve()
+        # On Linux, Windows paths get resolved to weird relative paths
+        # Check if it got resolved to current directory + the path
+        if platform.system() != 'Windows' and ':' in str(resolved):
+            return False
+
+        # Try to access the directory to verify it's readable
+        list(path.iterdir())
+        return True
+    except (OSError, PermissionError):
+        return False
 
 
 def get_directory_size(path: Path) -> int:

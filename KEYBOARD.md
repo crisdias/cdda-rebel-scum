@@ -30,8 +30,20 @@ Rebel Scum v2.0 é 100% navegável por teclado. Mouse é opcional.
 ## Configuration Screen
 
 - **Tab / Shift+Tab**: Navegar entre campos
+- **Browse... buttons**: Abrir navegador de diretórios
 - **Ctrl+S / Enter no botão Save**: Salvar configuração
 - **ESC**: Cancelar e voltar
+
+### Directory Browser (dentro de Configuration)
+
+- **Arrow Keys**: Navegar pela árvore de diretórios
+- **Enter**: Expandir/colapsar diretório
+- **O**: Confirmar seleção do diretório atual
+- **Tab**: Navegar entre árvore, checkbox e botões
+- **Space**: Marcar/desmarcar checkbox "Show hidden folders"
+- **ESC**: Cancelar navegação
+
+**Dica**: Use o checkbox "Show hidden folders" para mostrar/ocultar pastas que começam com ponto (.git, .venv, etc.)
 
 ## Navegação Geral
 

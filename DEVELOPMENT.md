@@ -1,5 +1,7 @@
 # Development Guide - Rebel Scum v2.0
 
+This app is multi-platform: Linux, Mac and Windows.
+
 ## Setup Development Environment
 
 ```bash
